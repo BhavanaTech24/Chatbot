@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HealthCare MediaBot</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="logo">🩺</div>
+        <div>
+            <h1>HealthCare MediaBot</h1>
+            <p>Your AI-powered health information assistant</p>
+        </div>
+    </div>
+
+    <div class="chat-box" id="chatBox">
+
+        <div class="bot message">
+            <strong>HealthCare MediaBot</strong>
+            <p>
+                Hello! 👋 I can provide general health information
+                and help you understand health-related topics.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="input-area">
+
+        <input
+            type="text"
+            id="messageInput"
+            placeholder="Ask a health-related question..."
+            onkeydown="handleEnter(event)"
+        >
+
+        <button onclick="sendMessage()">Send</button>
+
+    </div>
+
+    <div class="disclaimer">
+        ⚠️ This chatbot provides general health information and is
+        not a substitute for a qualified healthcare professional.
+    </div>
+
+</div>
+
+<script>
+
+async function sendMessage() {
+
+    const input = document.getElementById("messageInput");
+    const chatBox = document.getElementById("chatBox");
+
+    const message = input.value.trim();
+
+    if (message === "") {
+        return;
+    }
+
+    // Display user message
+    const userMessage = document.createElement("div");
+    userMessage.className = "user message";
+    userMessage.innerHTML = `<strong>You</strong><p>${message}</p>`;
+
+    chatBox.appendChild(userMessage);
+
+    input.value = "";
+
+    // Send message to Flask
+    const response = await fetch("/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            message: message
+        })
+    });
+
+    const data = await response.json();
+
+    // Display bot response
+    const botMessage = document.createElement("div");
+    botMessage.className = "bot message";
+    botMessage.innerHTML = `
+        <strong>HealthCare MediaBot</strong>
+        <p>${data.reply}</p>
+    `;
+
+    chatBox.appendChild(botMessage);
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+
+function handleEnter(event) {
+
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+
+}
+
+</script>
+
+</body>
+</html>
